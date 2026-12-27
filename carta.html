@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestro Museo 2026: Carta de Fin de Año</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Plus Jakarta Sans & Lora -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FAF7F2',
+                        terracotta: '#C08552',
+                        terracottaDark: '#A36B3D',
+                        charcoal: '#2B2B2B',
+                        warmGray: '#6B655E',
+                        paper: '#FFFFFF',
+                        envelopeBase: '#EFE6DA',
+                        envelopeFlap: '#E6D9C8',
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        lora: ['"Lora"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos base y transiciones suaves */
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            background-color: #FAF7F2;
+            color: #2B2B2B;
+            overflow-x: hidden;
+        }
+
+        /* Canvas de confeti superpuesto sin bloquear clics */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* Animación del sobre */
+        .envelope-wrapper {
+            perspective: 1200px;
+        }
+        .envelope-container {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            aspect-ratio: 16 / 11;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.8s ease;
+        }
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 55%;
+            background: linear-gradient(180deg, #E2D3C0 0%, #EFE6DA 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top center;
+            transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.1s linear 0.4s;
+            z-index: 30;
+            box-shadow: 0 4px 15px rgba(43, 43, 43, 0.08);
+        }
+        .envelope-opened .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 10;
+        }
+        .envelope-letter-preview {
+            position: absolute;
+            bottom: 5%;
+            left: 5%;
+            width: 90%;
+            height: 85%;
+            background: #FFFFFF;
+            border-radius: 4px;
+            z-index: 20;
+            transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1) 0.35s;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+        .envelope-opened .envelope-letter-preview {
+            transform: translateY(-48%);
+        }
+        .envelope-pocket {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #F4ECE1;
+            clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%);
+            z-index: 25;
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
+            box-shadow: inset 0 -10px 25px rgba(192, 133, 82, 0.08);
+        }
+        .wax-seal {
+            position: absolute;
+            top: 52%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 40;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease;
+            box-shadow: 0 6px 18px rgba(138, 86, 44, 0.38), inset 0 2px 6px rgba(255, 255, 255, 0.3);
+        }
+        .envelope-container:hover .wax-seal {
+            transform: translate(-50%, -50%) scale(1.07);
+        }
+        .envelope-opened .wax-seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.6);
+            pointer-events: none;
+        }
+
+        /* Animación de entrada suave para secciones */
+        .fade-in-up {
+            animation: fadeInUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(28px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Marco de galería de arte */
+        .museum-frame {
+            background: #FFFFFF;
+            padding: 14px;
+            box-shadow: 0 10px 30px -10px rgba(43, 43, 43, 0.08), 0 0 0 1px rgba(192, 133, 82, 0.12);
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+        }
+        .museum-frame:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px -12px rgba(43, 43, 43, 0.14), 0 0 0 1px rgba(192, 133, 82, 0.28);
+        }
+        .museum-mat {
+            background: #FBF9F5;
+            padding: 10px;
+            border: 1px solid #EAE2D7;
+        }
+        /* Estilo sutil para campos editables */
+        [contenteditable="true"] {
+            outline: 2px dashed rgba(192, 133, 82, 0.55);
+            outline-offset: 4px;
+            border-radius: 4px;
+            background-color: rgba(250, 247, 242, 0.65);
+        }
+        /* Scrollbar estética */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF7F2;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D8C7B4;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #C08552;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-terracotta/20 selection:text-charcoal">
+
+    <!-- Canvas para confeti dorado -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Notificación Toast (Reemplaza alert) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] bg-charcoal text-cream px-6 py-3 rounded-full text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+        <span id="toast-message">Guardado con éxito</span>
+    </div>
+
+    <!-- ==========================================
+         1. PANTALLA DE INICIO (EL SOBRE)
+    =========================================== -->
+    <section id="envelope-screen" class="min-h-screen w-full flex flex-col items-center justify-center px-6 py-12 relative">
+        <div class="text-center mb-10 sm:mb-12">
+            <p class="uppercase tracking-[0.28em] text-xs text-terracotta font-medium mb-3">Edición Especial de Fin de Año</p>
+            <h1 class="font-serif text-3xl sm:text-5xl text-charcoal font-normal">Nuestro Museo <span class="italic text-terracotta">2026</span></h1>
+            <p class="text-warmGray text-sm sm:text-base mt-3 font-light">Toca el sello de cera para abrir tu carta</p>
+        </div>
+
+        <div class="envelope-wrapper w-full flex justify-center">
+            <div id="envelope" class="envelope-container cursor-pointer rounded-lg shadow-2xl shadow-terracotta/15 bg-envelopeBase" onclick="openEnvelope()" role="button" tabindex="0" aria-label="Abrir sobre de carta de fin de año">
+                <!-- Solapa superior -->
+                <div class="envelope-flap"></div>
+
+                <!-- Papel de la carta asomándose -->
+                <div class="envelope-letter-preview p-6 flex flex-col items-center justify-center text-center border border-stone-100">
+                    <span class="font-serif italic text-terracotta text-lg mb-1">Para ti, mi amor...</span>
+                    <div class="w-10 h-px bg-terracotta/40 my-2"></div>
+                    <p class="font-lora text-xs text-warmGray line-clamp-2">Gracias por cada risa, abrazo y aventura compartida en este 2026.</p>
+                </div>
+
+                <!-- Bolsillo frontal del sobre -->
+                <div class="envelope-pocket"></div>
+
+                <!-- Sello de cera 2026 -->
+                <div class="wax-seal w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-[#D19663] via-terracotta to-[#8E592C] flex flex-col items-center justify-center text-cream border-2 border-[#E8B88B]/40">
+                    <div class="w-[82%] h-[82%] rounded-full border border-cream/30 flex flex-col items-center justify-center">
+                        <span class="font-serif text-lg sm:text-xl font-semibold tracking-wider leading-none">2026</span>
+                        <span class="text-[8px] uppercase tracking-[0.2em] mt-0.5 opacity-90">Abrir</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <p class="mt-12 text-xs text-warmGray/70 tracking-widest uppercase">Con todo mi cariño</p>
+    </section>
+
+    <!-- ==========================================
+         CONTENIDO PRINCIPAL (OCULTO HASTA ABRIR)
+    =========================================== -->
+    <main id="main-content" class="hidden opacity-0">
+
+        <!-- Navegación superior minimalista -->
+        <header class="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-stone-200/70">
+            <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+                <a href="#letter-section" class="font-serif text-lg sm:text-xl text-charcoal tracking-tight">
+                    Nuestro Museo <span class="text-terracotta italic">2026</span>
+                </a>
+                <nav class="flex items-center gap-3 sm:gap-6">
+                    <a href="#letter-section" class="text-xs sm:text-sm text-warmGray hover:text-charcoal transition-colors">La Carta</a>
+                    <a href="#museum-section" class="text-xs sm:text-sm text-warmGray hover:text-charcoal transition-colors">Galería</a>
+                    <button onclick="launchConfetti()" class="text-xs sm:text-sm text-terracotta hover:text-terracottaDark font-medium flex items-center gap-1.5 transition-colors px-3 py-1.5 rounded-full bg-terracotta/10 hover:bg-terracotta/15">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                        <span class="hidden sm:inline">Confeti</span>
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- ==========================================
+             2. SECCIÓN DE LA CARTA INTERACTIVA
+        =========================================== -->
+        <section id="letter-section" class="max-w-3xl mx-auto px-5 sm:px-8 pt-12 pb-20 sm:pt-20 sm:pb-28">
+            <div class="bg-paper rounded-xl shadow-[0_15px_50px_-15px_rgba(43,43,43,0.08)] border border-stone-200/60 p-8 sm:p-14 md:p-16 relative overflow-hidden">
+                <!-- Detalle decorativo superior -->
+                <div class="w-16 h-1 bg-terracotta/70 mx-auto mb-8 rounded-full"></div>
+
+                <!-- Botón discreto para editar textos -->
+                <div class="flex justify-end mb-6">
+                    <button id="toggle-edit-btn" onclick="toggleEditMode()" class="text-xs text-warmGray hover:text-terracotta border border-stone-200 hover:border-terracotta/40 px-3.5 py-1.5 rounded-full transition-all flex items-center gap-1.5 bg-cream/60">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                        <span id="edit-btn-text">Editar textos</span>
+                    </button>
+                </div>
+
+                <!-- Encabezado de la carta -->
+                <div class="text-center mb-10">
+                    <p id="letter-date" class="editable-field uppercase tracking-[0.22em] text-xs text-terracotta font-medium mb-3">Diciembre 2026</p>
+                    <h2 id="letter-title" class="editable-field font-serif text-3xl sm:text-4xl text-charcoal leading-tight">
+                        Mi amor, gracias por este año
+                    </h2>
+                </div>
+
+                <!-- Cuerpo de la carta -->
+                <div id="letter-body" class="editable-field font-lora text-charcoal/90 text-base sm:text-lg leading-relaxed space-y-5">
+                    <p>Si tuviera que elegir una sola forma de guardar nuestro 2026, sería en un museo tranquilo, con luz cálida y sin prisa, donde cada fotografía nos recuerde exactamente cómo se sentía estar juntos en ese instante.</p>
+                    <p>Este año nos regaló días inolvidables, planes improvisados, cafés largos, risas que nos dolieron en el alma y abrazos que fueron refugio cuando el mundo iba demasiado rápido. Gracias por ser mi compañero de aventuras, mi calma y mi lugar favorito.</p>
+                    <p>Antes de que empiece un nuevo capítulo, quiero invitarte a recorrer juntos esta pequeña exhibición que preparé con los recuerdos que más atesoro de nosotros. Porque si el 2026 fue así de bonito, no puedo esperar a ver todo lo que construiremos en el 2027.</p>
+                </div>
+
+                <!-- Firma -->
+                <div class="mt-12 pt-8 border-t border-stone-100 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+                    <div>
+                        <p id="letter-closing" class="editable-field font-lora italic text-warmGray text-sm sm:text-base">Con todo mi amor, hoy y siempre,</p>
+                        <p id="letter-signature" class="editable-field font-serif text-2xl sm:text-3xl text-terracotta mt-1">Tu Persona Favorita</p>
+                    </div>
+                    <a href="#museum-section" class="inline-flex items-center justify-center gap-2.5 bg-charcoal hover:bg-terracotta text-cream text-sm font-medium px-6 py-3.5 rounded-full transition-all duration-300 shadow-lg shadow-charcoal/10 hover:shadow-terracotta/25">
+                        <span>Entrar al Museo de Recuerdos</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             3. EL MUSEO DE FOTOS (GALERÍA)
+        =========================================== -->
+        <section id="museum-section" class="py-16 sm:py-24 bg-[#F5F0E8]/70 border-t border-stone-200/70">
+            <div class="max-w-6xl mx-auto px-5 sm:px-8">
+                
+                <!-- Cabecera de la exposición -->
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+                    <div>
+                        <p class="uppercase tracking-[0.25em] text-xs text-terracotta font-medium mb-2">Exposición Permanente</p>
+                        <h2 class="font-serif text-3xl sm:text-5xl text-charcoal">Salón de Recuerdos <span class="italic font-normal text-terracotta">2026</span></h2>
+                        <p class="text-warmGray text-sm sm:text-base mt-3 max-w-xl font-light">Haz clic en cualquier obra para contemplarla en detalle y leer la historia completa, o añade tus propias fotografías desde tu dispositivo.</p>
+                    </div>
+
+                    <button onclick="openAddModal()" class="inline-flex items-center justify-center gap-2 bg-terracotta hover:bg-terracottaDark text-cream text-sm font-medium px-6 py-3 rounded-full transition-all shadow-md shadow-terracotta/20 shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                        <span>Agregar Recuerdo</span>
+                    </button>
+                </div>
+
+                <!-- Grid de cuadros del museo -->
+                <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10 lg:gap-12">
+                    <!-- Las obras se renderizan dinámicamente con JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             4. CIERRE Y DETALLES MÁGICOS
+        =========================================== -->
+        <footer class="py-20 sm:py-28 px-6 text-center bg-cream border-t border-stone-200/70">
+            <div class="max-w-2xl mx-auto">
+                <p class="uppercase tracking-[0.3em] text-xs text-terracotta font-medium mb-4">Próxima Exposición</p>
+                <h3 class="font-serif text-4xl sm:text-5xl text-charcoal mb-5">Por un <span class="italic text-terracotta">2027</span> juntos</h3>
+                <p class="font-lora text-warmGray text-base sm:text-lg leading-relaxed mb-8">
+                    Que las paredes de nuestro museo sigan llenándose de viajes, risas y momentos simples que lo significan todo.
+                </p>
+
+                <!-- Contador simbólico de recuerdos -->
+                <div class="inline-flex items-center gap-6 bg-paper border border-stone-200/80 px-8 py-4 rounded-2xl shadow-sm mb-10">
+                    <div class="text-center">
+                        <span id="memory-count" class="block font-serif text-2xl sm:text-3xl text-terracotta font-semibold">6</span>
+                        <span class="text-[11px] uppercase tracking-wider text-warmGray">Obras en Galería</span>
+                    </div>
+                    <div class="w-px h-8 bg-stone-200"></div>
+                    <div class="text-center">
+                        <span class="block font-serif text-2xl sm:text-3xl text-charcoal font-semibold">365</span>
+                        <span class="text-[11px] uppercase tracking-wider text-warmGray">Días Contigo</span>
+                    </div>
+                    <div class="w-px h-8 bg-stone-200"></div>
+                    <div class="text-center">
+                        <span class="block font-serif text-2xl sm:text-3xl text-charcoal font-semibold">∞</span>
+                        <span class="text-[11px] uppercase tracking-wider text-warmGray">Por Vivir</span>
+                    </div>
+                </div>
+
+                <div>
+                    <button onclick="launchConfetti()" class="inline-flex items-center gap-2.5 bg-gradient-to-r from-terracotta to-[#D49A6A] hover:from-terracottaDark hover:to-terracotta text-cream text-sm font-medium px-8 py-4 rounded-full transition-all shadow-lg shadow-terracotta/25 hover:scale-105 active:scale-95">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                        <span>Lluvia de confeti dorado</span>
+                    </button>
+                </div>
+
+                <p class="text-xs text-warmGray/60 mt-14 tracking-widest uppercase">Nuestro Museo 2026 &middot; Hecho con amor</p>
+            </div>
+        </footer>
+    </main>
+
+    <!-- ==========================================
+         MODAL 1: VISTA DE MUSEO (DETALLE DE FOTO)
+    =========================================== -->
+    <div id="view-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-charcoal/85 backdrop-blur-sm p-4 sm:p-6">
+        <div class="relative w-full max-w-5xl bg-cream rounded-xl overflow-hidden shadow-2xl flex flex-col lg:flex-row max-h-[92vh]">
+            <!-- Botón Cerrar -->
+            <button onclick="closeViewModal()" class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-paper/90 hover:bg-paper text-charcoal flex items-center justify-center shadow-md transition-colors" aria-label="Cerrar vista de museo">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+
+            <!-- Imagen en grande -->
+            <div class="lg:w-3/5 bg-[#EFEAE2] flex items-center justify-center p-4 sm:p-8 relative min-h-[260px]">
+                <img id="modal-img" src="" alt="Obra del museo" class="max-h-[55vh] lg:max-h-[75vh] w-auto object-contain rounded shadow-lg border-8 border-paper">
+            </div>
+
+            <!-- Placa informativa lateral -->
+            <div class="lg:w-2/5 p-6 sm:p-10 flex flex-col justify-between overflow-y-auto bg-paper">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <span id="modal-number" class="text-xs uppercase tracking-[0.25em] text-terracotta font-semibold">Obra No. 01</span>
+                        <span id="modal-date" class="text-xs text-warmGray bg-cream px-3 py-1 rounded-full border border-stone-200">Enero 2026</span>
+                    </div>
+                    <h3 id="modal-title" class="font-serif text-2xl sm:text-3xl text-charcoal mb-4 leading-snug">Título de la obra</h3>
+                    <div class="w-10 h-px bg-terracotta/60 mb-5"></div>
+                    <p id="modal-caption" class="font-lora text-charcoal/85 text-sm sm:text-base leading-relaxed mb-6">Historia completa del momento...</p>
+                </div>
+
+                <!-- Controles de navegación Anterior / Siguiente -->
+                <div class="pt-6 border-t border-stone-100 flex items-center justify-between gap-3">
+                    <button onclick="prevMemory()" class="flex items-center gap-1.5 text-sm font-medium text-charcoal hover:text-terracotta px-4 py-2.5 rounded-full border border-stone-200 hover:border-terracotta/50 transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                        <span>Anterior</span>
+                    </button>
+
+                    <button onclick="deleteCurrentMemory()" title="Eliminar esta obra" class="text-xs text-warmGray/70 hover:text-red-600 px-2 py-2 transition-colors">
+                        Eliminar
+                    </button>
+
+                    <button onclick="nextMemory()" class="flex items-center gap-1.5 text-sm font-medium text-charcoal hover:text-terracotta px-4 py-2.5 rounded-full border border-stone-200 hover:border-terracotta/50 transition-all">
+                        <span>Siguiente</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL 2: AGREGAR NUEVO RECUERDO
+    =========================================== -->
+    <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-charcoal/70 backdrop-blur-sm p-4">
+        <div class="bg-paper w-full max-w-lg rounded-2xl shadow-2xl border border-stone-200 p-6 sm:p-8 relative max-h-[92vh] overflow-y-auto">
+            <button onclick="closeAddModal()" class="absolute top-5 right-5 text-warmGray hover:text-charcoal" aria-label="Cerrar formulario">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+
+            <h3 class="font-serif text-2xl text-charcoal mb-1">Agregar Nuevo Recuerdo</h3>
+            <p class="text-xs text-warmGray mb-6">Sube una foto desde tu dispositivo para exhibirla en el museo.</p>
+
+            <form id="add-memory-form" onsubmit="handleAddMemory(event)" class="space-y-4">
+                <!-- Selector de archivo -->
+                <div>
+                    <label class="block text-xs uppercase tracking-wider text-warmGray font-medium mb-2">Fotografía</label>
+                    <label for="photo-upload" class="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-stone-300 hover:border-terracotta rounded-xl cursor-pointer bg-cream/60 hover:bg-cream transition-colors overflow-hidden relative">
+                        <div id="upload-placeholder" class="text-center p-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 mx-auto text-terracotta mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                            <span class="text-xs text-charcoal font-medium">Haz clic para elegir una foto</span>
+                        </div>
+                        <img id="upload-preview" src="" alt="Vista previa" class="hidden w-full h-full object-cover">
+                    </label>
+                    <input id="photo-upload" type="file" accept="image/*" class="hidden" onchange="previewUploadedImage(event)">
+                </div>
+
+                <!-- Título -->
+                <div>
+                    <label for="input-title" class="block text-xs uppercase tracking-wider text-warmGray font-medium mb-1.5">Título de la obra</label>
+                    <input id="input-title" type="text" required placeholder="Ej. Atardecer en la playa" class="w-full px-4 py-2.5 rounded-lg border border-stone-200 bg-cream/40 focus:bg-paper focus:outline-none focus:border-terracotta text-sm">
+                </div>
+
+                <!-- Fecha / Mes -->
+                <div>
+                    <label for="input-date" class="block text-xs uppercase tracking-wider text-warmGray font-medium mb-1.5">Fecha o Mes</label>
+                    <input id="input-date" type="text" required placeholder="Ej. Julio 2026" class="w-full px-4 py-2.5 rounded-lg border border-stone-200 bg-cream/40 focus:bg-paper focus:outline-none focus:border-terracotta text-sm">
+                </div>
+
+                <!-- Historia / Pie de foto -->
+                <div>
+                    <label for="input-caption" class="block text-xs uppercase tracking-wider text-warmGray font-medium mb-1.5">Historia del recuerdo</label>
+                    <textarea id="input-caption" rows="3" required placeholder="Escribe lo que más te gustó de ese momento..." class="w-full px-4 py-2.5 rounded-lg border border-stone-200 bg-cream/40 focus:bg-paper focus:outline-none focus:border-terracotta text-sm resize-none"></textarea>
+                </div>
+
+                <div class="pt-2 flex justify-end gap-3">
+                    <button type="button" onclick="closeAddModal()" class="px-5 py-2.5 rounded-full text-sm text-warmGray hover:text-charcoal transition-colors">Cancelar</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-full bg-terracotta hover:bg-terracottaDark text-cream text-sm font-medium shadow-md transition-all">Colgar en el Museo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         JAVASCRIPT: LÓGICA E INTERACTIVIDAD
+    =========================================== -->
+    <script>
+        // Claves de localStorage
+        const STORAGE_LETTER_KEY = 'nuestro_museo_2026_letter';
+        const STORAGE_MEMORIES_KEY = 'nuestro_museo_2026_memories';
+
+        // 6 Cuadros de ejemplo para que el museo luzca lleno desde el primer segundo
+        const defaultMemories = [
+            {
+                id: 1,
+                title: "El primer café del año",
+                date: "Enero 2026",
+                caption: "Entre libretas abiertas y promesas nuevas, planeamos nuestros sueños para el 2026. Ahí supe que cualquier lugar sería hogar si estaba contigo.",
+                image: "https://placehold.co/800x600/EFE6DA/6B5344?text=Enero+2026+%E2%80%A2+Nuestro+Caf%C3%A9"
+            },
+            {
+                id: 2,
+                title: "Escape de fin de semana",
+                date: "Marzo 2026",
+                caption: "La carretera, nuestra playlist favorita y cero prisa por llegar. Uno de esos días simples que se quedan guardados para siempre.",
+                image: "https://placehold.co/800x600/E8DDD1/5C4938?text=Marzo+2026+%E2%80%A2+Aventura"
+            },
+            {
+                id: 3,
+                title: "Risas bajo la lluvia",
+                date: "Mayo 2026",
+                caption: "Nos tomó por sorpresa la tormenta, pero en lugar de correr decidimos disfrutarlo. Terminamos empapados y riendo sin parar.",
+                image: "https://placehold.co/800x600/DFD3C3/4F3E31?text=Mayo+2026+%E2%80%A2+Tarde+de+Lluvia"
+            },
+            {
+                id: 4,
+                title: "Verano y atardeceres dorados",
+                date: "Julio 2026",
+                caption: "El cielo se pintó de colores terracota y dorado, justo como la luz de tus ojos cuando te sientes feliz y en paz.",
+                image: "https://placehold.co/800x600/EBD6C0/7A4D2A?text=Julio+2026+%E2%80%A2+Atardecer"
+            },
+            {
+                id: 5,
+                title: "Celebrando tus logros",
+                date: "Octubre 2026",
+                caption: "Verte brillar y cumplir tus metas fue mi parte favorita del otoño. Siempre voy a ser tu fan número uno.",
+                image: "https://placehold.co/800x600/E6DDD4/5B4A3F?text=Octubre+2026+%E2%80%A2+Orgullo"
+            },
+            {
+                id: 6,
+                title: "Noches de diciembre",
+                date: "Diciembre 2026",
+                caption: "Cerrando este capítulo rodeados de calma y gratitud. Gracias por hacer de este 2026 mi año favorito.",
+                image: "https://placehold.co/800x600/EFE4D6/8A5A32?text=Diciembre+2026+%E2%80%A2+Gracias"
+            }
+        ];
+
+        let memories = [];
+        let currentModalIndex = 0;
+        let isEditingLetter = false;
+        let tempUploadedDataUrl = null;
+
+        // Inicializar aplicación al cargar
+        window.addEventListener('DOMContentLoaded', () => {
+            loadLetterFromStorage();
+            loadMemoriesFromStorage();
+            renderGallery();
+            resizeConfettiCanvas();
+        });
+
+        /* ------------------------------------------
+           1. ANIMACIÓN DE APERTURA DEL SOBRE
+        ------------------------------------------- */
+        function openEnvelope() {
+            const envelope = document.getElementById('envelope');
+            const envelopeScreen = document.getElementById('envelope-screen');
+            const mainContent = document.getElementById('main-content');
+
+            if (envelope.classList.contains('envelope-opened')) return;
+
+            envelope.classList.add('envelope-opened');
+
+            // Transición suave hacia la carta
+            setTimeout(() => {
+                envelopeScreen.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+                envelopeScreen.style.opacity = '0';
+                envelopeScreen.style.transform = 'scale(0.97)';
+
+                setTimeout(() => {
+                    envelopeScreen.classList.add('hidden');
+                    mainContent.classList.remove('hidden');
+                    mainContent.classList.add('fade-in-up');
+                    launchConfetti();
+                }, 650);
+            }, 950);
+        }
+
+        /* ------------------------------------------
+           2. CARTA EDITABLE CON LOCALSTORAGE
+        ------------------------------------------- */
+        function toggleEditMode() {
+            isEditingLetter = !isEditingLetter;
+            const fields = document.querySelectorAll('.editable-field');
+            const btnText = document.getElementById('edit-btn-text');
+
+            fields.forEach(el => {
+                el.setAttribute('contenteditable', isEditingLetter ? 'true' : 'false');
+            });
+
+            if (isEditingLetter) {
+                btnText.textContent = 'Guardar cambios';
+                showToast('Modo edición activado: haz clic en los textos');
+            } else {
+                btnText.textContent = 'Editar textos';
+                saveLetterToStorage();
+                showToast('¡Carta personalizada guardada!');
+            }
+        }
+
+        function saveLetterToStorage() {
+            try {
+                const data = {
+                    date: document.getElementById('letter-date').innerHTML,
+                    title: document.getElementById('letter-title').innerHTML,
+                    body: document.getElementById('letter-body').innerHTML,
+                    closing: document.getElementById('letter-closing').innerHTML,
+                    signature: document.getElementById('letter-signature').innerHTML
+                };
+                localStorage.setItem(STORAGE_LETTER_KEY, JSON.stringify(data));
+            } catch (e) {
+                console.warn('No se pudo guardar en localStorage:', e);
+            }
+        }
+
+        function loadLetterFromStorage() {
+            try {
+                const saved = localStorage.getItem(STORAGE_LETTER_KEY);
+                if (!saved) return;
+                const data = JSON.parse(saved);
+                if (data.date) document.getElementById('letter-date').innerHTML = data.date;
+                if (data.title) document.getElementById('letter-title').innerHTML = data.title;
+                if (data.body) document.getElementById('letter-body').innerHTML = data.body;
+                if (data.closing) document.getElementById('letter-closing').innerHTML = data.closing;
+                if (data.signature) document.getElementById('letter-signature').innerHTML = data.signature;
+            } catch (e) {
+                console.warn('Error cargando carta:', e);
+            }
+        }
+
+        /* ------------------------------------------
+           3. GALERÍA DEL MUSEO Y MODAL
+        ------------------------------------------- */
+        function loadMemoriesFromStorage() {
+            try {
+                const saved = localStorage.getItem(STORAGE_MEMORIES_KEY);
+                if (saved) {
+                    memories = JSON.parse(saved);
+                } else {
+                    memories = [...defaultMemories];
+                }
+            } catch (e) {
+                memories = [...defaultMemories];
+            }
+        }
+
+        function saveMemoriesToStorage() {
+            try {
+                localStorage.setItem(STORAGE_MEMORIES_KEY, JSON.stringify(memories));
+            } catch (e) {
+                showToast('La imagen es muy pesada para guardarse permanentemente');
+            }
+        }
+
+        function renderGallery() {
+            const grid = document.getElementById('gallery-grid');
+            const counter = document.getElementById('memory-count');
+            grid.innerHTML = '';
+
+            memories.forEach((item, index) => {
+                const num = String(index + 1).padStart(2, '0');
+                const card = document.createElement('article');
+                card.className = 'cursor-pointer group flex flex-col';
+                card.onclick = () => openViewModal(index);
+
+                card.innerHTML = `
+                    <div class="museum-frame rounded-sm">
+                        <div class="museum-mat">
+                            <div class="aspect-[4/3] w-full overflow-hidden bg-stone-100">
+                                <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy">
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Placa de museo -->
+                    <div class="mt-5 px-2 text-center">
+                        <p class="text-[10px] uppercase tracking-[0.25em] text-terracotta font-semibold mb-1">Obra ${num} &middot; ${item.date}</p>
+                        <h3 class="font-serif text-xl text-charcoal group-hover:text-terracotta transition-colors">${item.title}</h3>
+                        <p class="text-xs text-warmGray mt-1.5 line-clamp-2 font-light leading-relaxed max-w-xs mx-auto">${item.caption}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            counter.textContent = memories.length;
+        }
+
+        function openViewModal(index) {
+            currentModalIndex = index;
+            updateViewModalContent();
+            const modal = document.getElementById('view-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeViewModal() {
+            const modal = document.getElementById('view-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        function updateViewModalContent() {
+            const item = memories[currentModalIndex];
+            if (!item) return;
+            document.getElementById('modal-img').src = item.image;
+            document.getElementById('modal-number').textContent = `Obra No. ${String(currentModalIndex + 1).padStart(2, '0')}`;
+            document.getElementById('modal-date').textContent = item.date;
+            document.getElementById('modal-title').textContent = item.title;
+            document.getElementById('modal-caption').textContent = item.caption;
+        }
+
+        function prevMemory() {
+            currentModalIndex = (currentModalIndex - 1 + memories.length) % memories.length;
+            updateViewModalContent();
+        }
+
+        function nextMemory() {
+            currentModalIndex = (currentModalIndex + 1) % memories.length;
+            updateViewModalContent();
+        }
+
+        function deleteCurrentMemory() {
+            if (memories.length <= 1) {
+                showToast('El museo debe conservar al menos un recuerdo');
+                return;
+            }
+            memories.splice(currentModalIndex, 1);
+            saveMemoriesToStorage();
+            renderGallery();
+            closeViewModal();
+            showToast('Recuerdo eliminado de la exhibición');
+        }
+
+        // Navegación con teclado en el modal
+        window.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('view-modal');
+            if (!modal.classList.contains('hidden')) {
+                if (e.key === 'ArrowLeft') prevMemory();
+                if (e.key === 'ArrowRight') nextMemory();
+                if (e.key === 'Escape') closeViewModal();
+            }
+        });
+
+        /* ------------------------------------------
+           4. SUBIR NUEVO RECUERDO
+        ------------------------------------------- */
+        function openAddModal() {
+            const modal = document.getElementById('add-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeAddModal() {
+            const modal = document.getElementById('add-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+            document.getElementById('add-memory-form').reset();
+            document.getElementById('upload-preview').classList.add('hidden');
+            document.getElementById('upload-placeholder').classList.remove('hidden');
+            tempUploadedDataUrl = null;
+        }
+
+        function previewUploadedImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                tempUploadedDataUrl = e.target.result;
+                const preview = document.getElementById('upload-preview');
+                const placeholder = document.getElementById('upload-placeholder');
+                preview.src = tempUploadedDataUrl;
+                preview.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleAddMemory(event) {
+            event.preventDefault();
+            const title = document.getElementById('input-title').value.trim();
+            const date = document.getElementById('input-date').value.trim();
+            const caption = document.getElementById('input-caption').value.trim();
+
+            const newMemory = {
+                id: Date.now(),
+                title,
+                date,
+                caption,
+                image: tempUploadedDataUrl || `https://placehold.co/800x600/EFE6DA/6B5344?text=${encodeURIComponent(title)}`
+            };
+
+            memories.push(newMemory);
+            saveMemoriesToStorage();
+            renderGallery();
+            closeAddModal();
+            showToast('¡Nueva obra colgada en el museo!');
+            launchConfetti();
+        }
+
+        /* ------------------------------------------
+           5. CONFETI DORADO (CANVAS PURO)
+        ------------------------------------------- */
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const ctx = confettiCanvas.getContext('2d');
+        let confettiParticles = [];
+        let confettiAnimationId = null;
+
+        function resizeConfettiCanvas() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeConfettiCanvas);
+
+        function launchConfetti() {
+            const colors = ['#C08552', '#D4A373', '#E8C589', '#FAF7F2', '#B57B4C', '#F2D7A1'];
+            for (let i = 0; i < 110; i++) {
+                confettiParticles.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: -20 - Math.random() * 140,
+                    size: Math.random() * 7 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 3.5 + 2.2,
+                    speedX: (Math.random() - 0.5) * 2.5,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: (Math.random() - 0.5) * 8,
+                    opacity: 1
+                });
+            }
+            if (!confettiAnimationId) {
+                animateConfetti();
+            }
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+            confettiParticles.forEach((p, index) => {
+                p.y += p.speedY;
+                p.x += p.speedX;
+                p.rotation += p.rotationSpeed;
+                if (p.y > confettiCanvas.height - 80) {
+                    p.opacity -= 0.02;
+                }
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.globalAlpha = Math.max(0, p.opacity);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                ctx.restore();
+
+                if (p.opacity <= 0 || p.y > confettiCanvas.height + 20) {
+                    confettiParticles.splice(index, 1);
+                }
+            });
+
+            if (confettiParticles.length > 0) {
+                confettiAnimationId = requestAnimationFrame(animateConfetti);
+            } else {
+                confettiAnimationId = null;
+                ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            }
+        }
+
+        /* ------------------------------------------
+           6. TOAST NOTIFICACIÓN
+        ------------------------------------------- */
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
